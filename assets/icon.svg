@@ -5,26 +5,12 @@
   xmlns="http://www.w3.org/2000/svg"
 >
   <path
-    d="M 10 32 L 24 32 Q 54 24 82 8 L 90 16 L 90 84 L 82 92 Q 54 76 24 68 L 10 68 Z"
+    d="M 12 12 L 72 12 L 90 30 L 90 70 L 46 70 Q 28 70 12 90 Z"
     fill="#7C3AED"
   />
-  <!-- 4-column acoustic waveform envelope (16x 4x4px squares on 4n grid) -->
-  <g fill="#FFFFFF">
-    <rect x="36" y="44" width="4" height="4" />
-    <rect x="36" y="48" width="4" height="4" />
-    <rect x="36" y="52" width="4" height="4" />
-    <rect x="48" y="36" width="4" height="4" />
-    <rect x="48" y="40" width="4" height="4" />
-    <rect x="48" y="44" width="4" height="4" />
-    <rect x="48" y="48" width="4" height="4" />
-    <rect x="48" y="52" width="4" height="4" />
-    <rect x="48" y="56" width="4" height="4" />
-    <rect x="48" y="60" width="4" height="4" />
-    <rect x="60" y="40" width="4" height="4" />
-    <rect x="60" y="44" width="4" height="4" />
-    <rect x="60" y="48" width="4" height="4" />
-    <rect x="60" y="52" width="4" height="4" />
-    <rect x="60" y="56" width="4" height="4" />
-    <rect x="72" y="48" width="4" height="4" />
-  </g>
+  <!-- Bauhaus corner HUD speech-prism: top-left Direct2D corner bracket + blockquote & live F8 cursor (16x 4x4px squares on 4n grid, merged seam-free path) -->
+  <path
+    d="M 20 20 H 28 V 24 H 24 V 28 H 20 Z M 36 32 H 40 V 48 H 36 Z M 48 32 H 68 V 36 H 48 Z M 48 44 H 56 V 48 H 48 Z M 60 44 H 68 V 48 H 60 Z"
+    fill="#FFFFFF"
+  />
 </svg>
