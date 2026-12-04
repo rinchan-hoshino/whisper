@@ -5,6 +5,11 @@ edition = "2021"
 description = "Whisper — Native DirectComposition / Direct2D tactical chat overlay for Oopz"
 license = "MIT"
 
+[package.metadata.icon]
+svg = "assets/icon.svg"
+png = "assets/icon.png"
+ico = "assets/icon.ico"
+
 [[bin]]
 name = "Whisper"
 path = "src/main.rs"
