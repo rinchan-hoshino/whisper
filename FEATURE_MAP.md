@@ -12,7 +12,7 @@
 - `d2d.rs`: Shared D3D11 (hardware + WARP fallback) / DXGI / DirectComposition / Direct2D / DirectWrite graphics engine & per-window `DCompTarget`.
 - `hud_render.rs`: 1:1 Direct2D HUD renderer shared by both the live HUD window and Settings Live Preview stage.
 - `hud_window.rs`: `WS_EX_NOREDIRECTIONBITMAP | TOOLWINDOW | TOPMOST | NOACTIVATE | TRANSPARENT` HUD window, `AttachThreadInput + SetForegroundWindow` focus handoff, IMM32 pre-edit & candidate window positioning, clipboard copy.
-- `settings_window.rs`: Native Direct2D `Whisper 设置` window (1:1 Live Preview with Bright Sand / Dark Room + screen drag-position mode, Area & Text Channel dropdowns, click-to-record hotkeys, 4-quadrant dock corner selector, sliders, toggles, Windows system sound selector + `▶ 试听`, live memory footer & update button).
+- `settings_window.rs`: Native Direct2D `Whisper 设置` window (Ghost HUD Prism `#4F46E5` titlebar badge matching `assets/whisper.ico`, 1:1 Live Preview with Bright Sand / Dark Room + screen drag-position mode, Area & Text Channel dropdowns, click-to-record hotkeys, 4-quadrant dock corner selector, sliders, toggles, Windows system sound selector + `▶ 试听`, live memory footer & update button).
 - `app.rs`: Single-threaded Win32 message loop, global hotkey registration, on-demand dirty redraw (0% idle CPU/GPU), drag/resize with `Esc` cancel.
 - `winhttp.rs` & `gateway.rs`: Zero-bloat WinHTTP REST + WebSocket client and background Oopz gateway worker with exponential backoff reconnect.
 - `dpapi.rs`: DPAPI `CryptProtectData` / `CryptUnprotectData` persistence (`%LOCALAPPDATA%\RinChan\Whisper\settings.dat`) + automatic 1.x migration from `%LOCALAPPDATA%\RinChan\OopzTacticalOverlay\state.bin`.

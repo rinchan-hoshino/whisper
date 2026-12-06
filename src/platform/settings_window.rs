@@ -1,12 +1,11 @@
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Direct2D::Common::{
-    D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_OPEN, D2D1_GRADIENT_STOP, D2D_POINT_2F, D2D_RECT_F,
-    D2D_SIZE_F,
+    D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_END_CLOSED, D2D1_GRADIENT_STOP, D2D_POINT_2F, D2D_RECT_F,
 };
 use windows::Win32::Graphics::Direct2D::{
-    ID2D1DeviceContext, D2D1_ARC_SEGMENT, D2D1_ARC_SIZE_SMALL, D2D1_EXTEND_MODE_CLAMP,
-    D2D1_GAMMA_2_2, D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES, D2D1_SWEEP_DIRECTION_CLOCKWISE,
+    ID2D1DeviceContext, D2D1_EXTEND_MODE_CLAMP, D2D1_GAMMA_2_2,
+    D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES,
 };
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_WEIGHT_MEDIUM, DWRITE_FONT_WEIGHT_NORMAL,
@@ -300,7 +299,7 @@ fn render_settings_ui(
         right: w - 76.0,
         bottom: 42.0,
     };
-    // Whisper soundwave emblem badge (matches assets/whisper.ico)
+    // Whisper Ghost HUD Prism emblem badge (matches assets/whisper.ico)
     let badge = D2D_RECT_F {
         left: 14.0,
         top: 10.0,
@@ -1016,87 +1015,76 @@ fn render_settings_ui(
 }
 
 fn draw_whisper_badge(dc: &ID2D1DeviceContext, gfx: &GraphicsEngine, rect: D2D_RECT_F) {
+    // Option B · Ghost HUD Prism (100x100 coordinate space, 1:1 with assets/icon.svg)
     let w = rect.right - rect.left;
     let h = rect.bottom - rect.top;
-    // Deep sea slate base (#131824 -> #1D2638) + subtle #38BDF8 1px inner border
-    fill_round_rect(dc, rect, 5.5, rgba(24, 32, 48, 1.0));
-    stroke_round_rect(
-        dc,
-        D2D_RECT_F {
-            left: rect.left + 0.5,
-            top: rect.top + 0.5,
-            right: rect.right - 0.5,
-            bottom: rect.bottom - 0.5,
-        },
-        5.0,
-        rgba(56, 189, 248, 0.55),
-        1.0,
-    );
+    let pt = |x: f32, y: f32| D2D_POINT_2F {
+        x: rect.left + w * (x / 100.0),
+        y: rect.top + h * (y / 100.0),
+    };
 
-    // Left rounded bubble sound-core (#F8FAFC)
-    let core_cx = rect.left + w * 0.36;
-    let core_cy = rect.top + h * 0.51;
-    if let Ok(core_b) = brush(dc, rgba(248, 250, 252, 0.98)) {
-        unsafe {
-            dc.FillEllipse(
-                &windows::Win32::Graphics::Direct2D::D2D1_ELLIPSE {
-                    point: D2D_POINT_2F {
-                        x: core_cx,
-                        y: core_cy,
-                    },
-                    radiusX: w * 0.145,
-                    radiusY: h * 0.145,
-                },
-                &core_b,
-            );
+    // 1. Outer chamfered prism (#4F46E5): M 12 12 L 64 12 L 88 36 L 88 88 L 36 88 L 12 64 Z
+    unsafe {
+        if let (Ok(geom), Ok(indigo_b)) = (
+            gfx.d2d_factory.CreatePathGeometry(),
+            brush(dc, rgba(79, 70, 229, 1.0)),
+        ) {
+            if let Ok(sink) = geom.Open() {
+                sink.BeginFigure(pt(12.0, 12.0), D2D1_FIGURE_BEGIN_FILLED);
+                sink.AddLines(&[
+                    pt(64.0, 12.0),
+                    pt(88.0, 36.0),
+                    pt(88.0, 88.0),
+                    pt(36.0, 88.0),
+                    pt(12.0, 64.0),
+                ]);
+                sink.EndFigure(D2D1_FIGURE_END_CLOSED);
+                let _ = sink.Close();
+                dc.FillGeometry(&geom, &indigo_b, None);
+            }
         }
     }
 
-    // Two right circular-arc sound waves (#38BDF8 and #60A5FA)
-    let arc_cx = rect.left + w * 0.43;
-    let arc_cy = rect.top + h * 0.50;
-    draw_badge_arc(dc, gfx, arc_cx, arc_cy, w * 0.22, 42.0, rgba(56, 189, 248, 1.0), 1.65);
-    draw_badge_arc(dc, gfx, arc_cx, arc_cy, w * 0.35, 48.0, rgba(96, 165, 250, 0.95), 1.65);
-}
+    // 2. Inner pure white glyph (#FFFFFF): TL L corner, BR ┘ corner, and 12x12 focal core
+    if let Ok(white_b) = brush(dc, rgba(255, 255, 255, 1.0)) {
+        unsafe {
+            if let Ok(corners_geom) = gfx.d2d_factory.CreatePathGeometry() {
+                if let Ok(sink) = corners_geom.Open() {
+                    // TL L viewfinder corner: M 24 24 H 40 V 32 H 32 V 40 H 24 Z
+                    sink.BeginFigure(pt(24.0, 24.0), D2D1_FIGURE_BEGIN_FILLED);
+                    sink.AddLines(&[
+                        pt(40.0, 24.0),
+                        pt(40.0, 32.0),
+                        pt(32.0, 32.0),
+                        pt(32.0, 40.0),
+                        pt(24.0, 40.0),
+                    ]);
+                    sink.EndFigure(D2D1_FIGURE_END_CLOSED);
 
-#[allow(clippy::too_many_arguments)]
-fn draw_badge_arc(
-    dc: &ID2D1DeviceContext,
-    gfx: &GraphicsEngine,
-    cx: f32,
-    cy: f32,
-    radius: f32,
-    half_angle_deg: f32,
-    color: windows::Win32::Graphics::Direct2D::Common::D2D1_COLOR_F,
-    stroke_w: f32,
-) {
-    let rad = half_angle_deg.to_radians();
-    let start = D2D_POINT_2F {
-        x: cx + radius * rad.cos(),
-        y: cy - radius * rad.sin(),
-    };
-    let end = D2D_POINT_2F {
-        x: cx + radius * rad.cos(),
-        y: cy + radius * rad.sin(),
-    };
-    unsafe {
-        if let (Ok(geom), Ok(b)) = (gfx.d2d_factory.CreatePathGeometry(), brush(dc, color)) {
-            if let Ok(sink) = geom.Open() {
-                sink.BeginFigure(start, D2D1_FIGURE_BEGIN_HOLLOW);
-                sink.AddArc(&D2D1_ARC_SEGMENT {
-                    point: end,
-                    size: D2D_SIZE_F {
-                        width: radius,
-                        height: radius,
-                    },
-                    rotationAngle: 0.0,
-                    sweepDirection: D2D1_SWEEP_DIRECTION_CLOCKWISE,
-                    arcSize: D2D1_ARC_SIZE_SMALL,
-                });
-                sink.EndFigure(D2D1_FIGURE_END_OPEN);
-                let _ = sink.Close();
-                dc.DrawGeometry(&geom, &b, stroke_w, &gfx.round_stroke_style);
+                    // BR ┘ viewfinder corner: M 68 60 H 76 V 76 H 60 V 68 H 68 Z
+                    sink.BeginFigure(pt(68.0, 60.0), D2D1_FIGURE_BEGIN_FILLED);
+                    sink.AddLines(&[
+                        pt(76.0, 60.0),
+                        pt(76.0, 76.0),
+                        pt(60.0, 76.0),
+                        pt(60.0, 68.0),
+                        pt(68.0, 68.0),
+                    ]);
+                    sink.EndFigure(D2D1_FIGURE_END_CLOSED);
+
+                    let _ = sink.Close();
+                    dc.FillGeometry(&corners_geom, &white_b, None);
+                }
             }
+
+            // Center 12x12 focal core: x=44..56, y=44..56
+            let core_rect = D2D_RECT_F {
+                left: rect.left + w * 0.44,
+                top: rect.top + h * 0.44,
+                right: rect.left + w * 0.56,
+                bottom: rect.top + h * 0.56,
+            };
+            dc.FillRectangle(&core_rect, &white_b);
         }
     }
 }

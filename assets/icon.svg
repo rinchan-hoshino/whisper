@@ -5,12 +5,12 @@
   xmlns="http://www.w3.org/2000/svg"
 >
   <path
-    d="M 12 12 L 72 12 L 90 30 L 90 70 L 46 70 Q 28 70 12 90 Z"
-    fill="#7C3AED"
+    d="M 12 12 L 64 12 L 88 36 L 88 88 L 36 88 L 12 64 Z"
+    fill="#4F46E5"
   />
-  <!-- Bauhaus corner HUD speech-prism: top-left Direct2D corner bracket + blockquote & live F8 cursor (16x 4x4px squares on 4n grid, merged seam-free path) -->
+  <!-- Ghost HUD Prism: C2 viewfinder corners + focal core (33x 4x4px cells on 4n grid, merged seam-free path) -->
   <path
-    d="M 20 20 H 28 V 24 H 24 V 28 H 20 Z M 36 32 H 40 V 48 H 36 Z M 48 32 H 68 V 36 H 48 Z M 48 44 H 56 V 48 H 48 Z M 60 44 H 68 V 48 H 60 Z"
+    d="M 24 24 H 40 V 32 H 32 V 40 H 24 Z M 44 44 H 56 V 56 H 44 Z M 68 60 H 76 V 76 H 60 V 68 H 68 Z"
     fill="#FFFFFF"
   />
 </svg>
